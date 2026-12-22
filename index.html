@@ -1,60 +1,236 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light" data-weather="default">
+
 <head>
     <meta charset="UTF-8">
-    <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Weather App</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
     <link rel="stylesheet" href="style.css">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.7.2/font/bootstrap-icons.css">
 </head>
+
 <body>
-    <div class="wrapper">
-        <header><i class="bi bi-arrow-left"></i>Weather App</header>
-        <section class="input-part">
-            <p class="info-text"></p>
-            <input type="text" placeholder="Enter city name" spellcheck="false" autofocus required>
-            <div class="separator"></div>
-            <button>Get Device Location</button>
-        </section>
-        <section class="weather-part">
-            <img src="#" alt="Weather Icon">
-            <div class="temp">
-                <span class="numb">_</span>
-                <span class="deg">&deg;</span>C
-            </div>
-            <div class="weather">_ _</div>
-            <div class="location">
-                <i class="bi bi-geo-alt"></i>
-                <span>_, _</span>
-            </div>
-            <div class="bottom-details">
-                <div class="column feels">
-                    <i class="bi bi-thermometer-half"></i>
-                    <div class="details">
-                        <div class="temp">
-                            <span class="numb-2">_</span>
-                            <span class="deg">&deg;</span>C
+    <div class="app-shell">
+        <div class="wrapper" id="wrapper">
+            <!-- Top App Bar -->
+            <header class="app-header">
+                <div class="header-left">
+                    <button id="btn-back" class="icon-btn hidden" title="Search Another City">
+                        <i class="bi bi-arrow-left"></i>
+                    </button>
+                    <span class="brand-title"><i class="bi bi-cloud-sun"></i> Weather</span>
+                </div>
+                <div class="header-controls">
+                    <button id="btn-pin" class="icon-btn hidden" title="Pin City to Favorites">
+                        <i class="bi bi-star"></i>
+                    </button>
+                    <button id="unit-toggle" class="unit-btn" title="Switch °C / °F">°C</button>
+                    <button id="theme-toggle" class="icon-btn" title="Toggle Dark/Light Theme">
+                        <i class="bi bi-moon-stars"></i>
+                    </button>
+                </div>
+            </header>
+
+            <!-- Pinned Favorite Cities Strip -->
+            <div id="pinned-bar" class="pinned-bar hidden"></div>
+
+            <!-- Search / Location Screen -->
+            <section class="input-part" id="input-part">
+                <p class="info-text" id="info-text"></p>
+                <div class="search-wrapper">
+                    <div class="search-row">
+                        <input type="text" id="city-input" placeholder="Enter city name (e.g. Pune, Tokyo)"
+                            spellcheck="false" autocomplete="off" autofocus>
+                        <button id="btn-search" class="search-submit-btn" title="Search">
+                            <i class="bi bi-search"></i>
+                        </button>
+                    </div>
+                    <ul id="city-suggestions" class="suggestions-list hidden"></ul>
+                </div>
+                <div class="separator"><span>OR</span></div>
+                <button id="btn-location" class="location-btn">
+                    <i class="bi bi-geo-alt-fill"></i> Use Current Device Location
+                </button>
+            </section>
+
+            <!-- Active Weather Dashboard -->
+            <section class="weather-part hidden" id="weather-part">
+                <!-- Hero Current Weather -->
+                <div class="hero-card">
+                    <div class="hero-main">
+                        <img id="weather-icon" src="Weather Icons/clear.svg" alt="Weather Icon">
+                        <div class="hero-temp-group">
+                            <div class="temp-display">
+                                <span id="temp-val">--</span><span id="temp-unit" class="deg">&deg;C</span>
+                            </div>
+                            <p id="weather-desc" class="weather-desc">--</p>
+                            <p id="temp-range-text" class="temp-range">H: --° L: --°</p>
                         </div>
-                        <p>Feels like</p>
+                    </div>
+                    <div class="hero-location">
+                        <div class="location-line">
+                            <i class="bi bi-geo-alt-fill"></i>
+                            <span id="location-text">--, --</span>
+                        </div>
+                        <span id="local-time-text" class="local-time">Local time: --</span>
                     </div>
                 </div>
-                <div class="column humidity">
-                    <i class="bi bi-droplet-half"></i>
-                    <div class="details">
-                        <span>_</span>
-                        <p>Humidity</p>
+
+                <!-- Smart Contextual Weather Tips -->
+                <div id="weather-tips" class="weather-tips"></div>
+
+                <!-- 6-Tile Weather Details Grid -->
+                <div class="metrics-grid">
+                    <div class="metric-tile">
+                        <i class="bi bi-thermometer-half"></i>
+                        <div>
+                            <span class="metric-val" id="feels-val">--</span>
+                            <span class="metric-label">Feels Like</span>
+                        </div>
+                    </div>
+                    <div class="metric-tile">
+                        <i class="bi bi-droplet-half"></i>
+                        <div>
+                            <span class="metric-val" id="humidity-val">--</span>
+                            <span class="metric-label">Humidity</span>
+                        </div>
+                    </div>
+                    <div class="metric-tile">
+                        <i class="bi bi-wind"></i>
+                        <div>
+                            <span class="metric-val" id="wind-val">--</span>
+                            <span class="metric-label">Wind</span>
+                        </div>
+                    </div>
+                    <div class="metric-tile">
+                        <i class="bi bi-speedometer2"></i>
+                        <div>
+                            <span class="metric-val" id="pressure-val">--</span>
+                            <span class="metric-label">Pressure</span>
+                        </div>
+                    </div>
+                    <div class="metric-tile">
+                        <i class="bi bi-eye"></i>
+                        <div>
+                            <span class="metric-val" id="visibility-val">--</span>
+                            <span class="metric-label">Visibility</span>
+                        </div>
+                    </div>
+                    <div class="metric-tile">
+                        <i class="bi bi-clouds"></i>
+                        <div>
+                            <span class="metric-val" id="clouds-val">--</span>
+                            <span class="metric-label">Cloudiness</span>
+                        </div>
                     </div>
                 </div>
-            </div>
-        </section>
-    </div>
-    
-    <div class="footer">
-        <p>Developed with ❤️ by Mangesh</p>
+
+                <!-- Sunrise & Sunset Daylight Tracker -->
+                <div class="section-box sun-box">
+                    <div class="sun-labels">
+                        <div class="sun-point">
+                            <i class="bi bi-sunrise"></i>
+                            <div>
+                                <span class="sun-title">Sunrise</span>
+                                <strong id="sunrise-time">--:--</strong>
+                            </div>
+                        </div>
+                        <div class="sun-point right">
+                            <div>
+                                <span class="sun-title">Sunset</span>
+                                <strong id="sunset-time">--:--</strong>
+                            </div>
+                            <i class="bi bi-sunset"></i>
+                        </div>
+                    </div>
+                    <div class="sun-track">
+                        <div class="sun-fill" id="sun-progress-fill"></div>
+                        <div class="sun-dot" id="sun-marker"></div>
+                    </div>
+                </div>
+
+                <!-- Air Quality Index (AQI) -->
+                <div class="section-box aqi-box" id="aqi-box">
+                    <div class="aqi-header">
+                        <h3 class="section-title"><i class="bi bi-lungs"></i> Air Quality</h3>
+                        <button id="btn-aqi-details" class="aqi-toggle-btn" title="Show pollutant breakdown">
+                            Details <i class="bi bi-chevron-down"></i>
+                        </button>
+                    </div>
+
+                    <div class="aqi-hero">
+                        <div class="aqi-score-wrap">
+                            <span id="aqi-score-num" class="aqi-score-num">--</span>
+                            <span id="aqi-badge" class="aqi-badge">--</span>
+                        </div>
+                        <p id="aqi-summary" class="aqi-summary">Loading air quality...</p>
+                    </div>
+
+                    <!-- Apple Weather-style 0–500 Spectrum Bar -->
+                    <div class="aqi-spectrum-wrap">
+                        <div class="aqi-spectrum-track">
+                            <div id="aqi-spectrum-dot" class="aqi-spectrum-dot"></div>
+                        </div>
+                        <div class="aqi-scale-labels">
+                            <span>0 · Good</span>
+                            <span>100</span>
+                            <span>200</span>
+                            <span>300+</span>
+                        </div>
+                    </div>
+
+                    <!-- Collapsible Raw Pollutants (for power users) -->
+                    <div class="aqi-grid hidden" id="aqi-details-panel">
+                        <div class="aqi-item">
+                            <span class="aqi-label">PM2.5</span>
+                            <strong id="aqi-pm25">--</strong>
+                        </div>
+                        <div class="aqi-item">
+                            <span class="aqi-label">PM10</span>
+                            <strong id="aqi-pm10">--</strong>
+                        </div>
+                        <div class="aqi-item">
+                            <span class="aqi-label">O₃</span>
+                            <strong id="aqi-o3">--</strong>
+                        </div>
+                        <div class="aqi-item">
+                            <span class="aqi-label">NO₂</span>
+                            <strong id="aqi-no2">--</strong>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 24-Hour Forecast Strip -->
+                <div class="section-box">
+                    <h3 class="section-title"><i class="bi bi-clock"></i> Next 24 Hours</h3>
+                    <div class="hourly-strip" id="hourly-list"></div>
+                </div>
+
+                <!-- 24-Hour Temperature Trend Chart -->
+                <div class="section-box chart-box">
+                    <div class="chart-header">
+                        <h3 class="section-title"><i class="bi bi-graph-up"></i> 24-Hour Temperature Trend</h3>
+                        <span id="chart-hover-info" class="chart-hover-info">Tap a point for details</span>
+                    </div>
+                    <div id="temp-chart-container" class="temp-chart-container"></div>
+                </div>
+
+                <!-- 5-Day Forecast -->
+                <div class="section-box">
+                    <h3 class="section-title"><i class="bi bi-calendar3"></i> 5-Day Forecast</h3>
+                    <div class="daily-list" id="daily-list"></div>
+                </div>
+            </section>
+        </div>
+
+        <!-- Clean Responsive Footer -->
+        <footer class="footer">
+            <p>Developed with ❤️ by Mangesh</p>
+        </footer>
     </div>
 
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.2/anime.min.js"></script>
     <script src="script.js"></script>
-    
 </body>
+
 </html>
